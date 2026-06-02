@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Likuyani MP Tallying System
+
+Real-time election tallying system for the Likuyani constituency MP race.
+
+## Tech Stack
+
+- **Next.js 15** (App Router, TypeScript)
+- **TailwindCSS 4**
+- **PostgreSQL** + **Prisma 7** (with `@prisma/adapter-pg`)
+- **jose** – JWT authentication
+- **Tesseract.js** – OCR extraction from Form 35A
+
+## Features
+
+| Role | Features |
+|------|----------|
+| **Polling Agent** | Login via phone/password · Submit candidate vote totals · Upload Form 35A (PDF/JPG/PNG) |
+| **Constituency Admin** | View all submissions · Approve / reject / edit results · View audit trail |
+| **Public** | Live leaderboard · Ward-by-ward breakdown · Auto-refreshes every 30 s |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js ≥ 18
+- PostgreSQL database
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment
+
+```bash
+cp .env.example .env
+# Edit .env and set DATABASE_URL and JWT_SECRET
+```
+
+### 3. Set up the database
+
+```bash
+# Run migrations
+npx prisma migrate dev --name init
+
+# Generate Prisma client
+npm run db:generate
+
+# Seed with polling centers, candidates, and default admin/agents
+npm run db:seed
+```
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Default Credentials (seed)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Role | Identifier | Password |
+|------|-----------|----------|
+| Admin | `admin@likuyani.go.ke` | `Admin@2024!` |
+| Agent (LC001) | `0700000000` | `Agent@2024!` |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/
+    page.tsx              # Public dashboard (live results)
+    agent/
+      login/              # Agent login
+      dashboard/          # Vote submission & Form 35A upload
+    admin/
+      login/              # Admin login
+      page.tsx            # Admin review dashboard
+    api/
+      auth/               # Login / logout / me
+      results/            # Agent result submission
+      upload/             # Form 35A file upload
+      ocr/[formId]/       # Tesseract OCR trigger & status
+      admin/results/      # Admin list/approve/reject/edit
+      public/dashboard/   # Aggregated public stats
+  lib/
+    prisma.ts             # Prisma client singleton
+    auth.ts               # JWT sign/verify helpers
+    ocr.ts                # Tesseract.js OCR wrapper
+    audit.ts              # Audit log helper
+  middleware.ts           # Route protection
+prisma/
+  schema.prisma           # Database schema
+  seed.ts                 # Seed script
+uploads/                  # Uploaded Form 35A files (git-ignored)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Security Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Passwords hashed with bcrypt (cost 12)
+- JWT stored in `httpOnly` cookie (8 h expiry)
+- IP address recorded on every submission
+- One submission per polling center enforced at DB level (`@unique`)
+- File uploads validated for type (PDF/JPG/PNG) and size (≤ 10 MB)
+- Audit log created for every state-changing operation

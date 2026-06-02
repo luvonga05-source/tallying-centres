@@ -124,7 +124,7 @@ async function main() {
   // Seed one agent per polling center
   for (let i = 0; i < centers.length; i++) {
     const center = centers[i];
-    const phone = `07${String(10000000 + i).slice(1)}`;
+    const phone = `07${String(i).padStart(8, "0")}`;
     const hash = await bcrypt.hash("Agent@2024!", 12);
     await prisma.agent.upsert({
       where: { phone },

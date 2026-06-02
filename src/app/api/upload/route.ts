@@ -79,7 +79,6 @@ export async function POST(req: NextRequest) {
           fileSizeBytes: file.size,
           ocrStatus: "PENDING",
           ocrRawText: null,
-          ocrData: undefined,
           ocrConfidence: null,
         },
       });

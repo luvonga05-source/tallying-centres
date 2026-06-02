@@ -51,7 +51,9 @@ export async function POST(
     let isFlagged = false;
 
     for (const vote of submittedVotes) {
-      const ocrMatch = ocrResult.candidateVotes.find(
+      // NOTE: OCR name matching uses first-word heuristic; a production system
+    // should use a proper fuzzy-matching library for higher accuracy.
+    const ocrMatch = ocrResult.candidateVotes.find(
         (cv) =>
           cv.candidateName.toLowerCase().includes(vote.candidate.name.toLowerCase().split(" ")[0])
       );

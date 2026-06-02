@@ -95,6 +95,7 @@ export default function AgentDashboard() {
         }
       } catch (err) {
         console.error(err);
+        setError("Failed to load dashboard data. Please refresh the page.");
       }
     }
     init();

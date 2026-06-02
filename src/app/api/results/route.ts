@@ -24,9 +24,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate votes are positive integers
+    // Validate votes are non-negative integers
     for (const v of votes) {
-      if (!Number.isInteger(v.votes) || v.votes < 0) {
+      if (typeof v.votes !== "number" || !Number.isInteger(v.votes) || v.votes < 0) {
         return NextResponse.json(
           { success: false, error: "Votes must be non-negative integers" },
           { status: 400 }

@@ -25,9 +25,7 @@ export async function runOcr(filePath: string, mimeType: string): Promise<OcrRes
   try {
     // PDF: convert first page to image using sharp (if available)
     if (mimeType === "application/pdf") {
-      // For PDFs, we try to use a buffer read approach;
-      // Tesseract can handle images, so we skip PDF conversion in this impl
-      // and rely on tesseract's built-in handling for common image types.
+      // For PDFs, we skip conversion in this impl and rely on tesseract's image handling.
       // A production implementation would use pdf2pic or pdftoppm.
       return {
         rawText: "",
@@ -41,7 +39,7 @@ export async function runOcr(filePath: string, mimeType: string): Promise<OcrRes
     const worker = await createWorker("eng");
     const {
       data: { text, confidence },
-    } = await worker.recognize(imagePath);
+    } = await worker.recognize(filePath);
     await worker.terminate();
 
     const candidateVotes = parseVotesFromText(text);
@@ -60,10 +58,6 @@ export async function runOcr(filePath: string, mimeType: string): Promise<OcrRes
       success: false,
       error: err instanceof Error ? err.message : "OCR failed",
     };
-  } finally {
-    if (tempConverted && fs.existsSync(tempConverted)) {
-      fs.unlinkSync(tempConverted);
-    }
   }
 }
 

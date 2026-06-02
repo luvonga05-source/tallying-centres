@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import type { DashboardStats } from "@/types";
 
 const REFRESH_INTERVAL = 30_000;
+const REFRESH_SECONDS = 30;
 
 function ProgressBar({ value, color = "bg-green-500" }: { value: number; color?: string }) {
   return (
@@ -20,7 +21,7 @@ export default function PublicDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(30);
+  const [countdown, setCountdown] = useState(REFRESH_SECONDS);
 
   const fetchData = useCallback(async () => {
     try {
@@ -36,7 +37,7 @@ export default function PublicDashboard() {
       setError("Network error");
     } finally {
       setLoading(false);
-      setCountdown(30);
+      setCountdown(REFRESH_SECONDS);
     }
   }, []);
 
@@ -48,7 +49,7 @@ export default function PublicDashboard() {
 
   useEffect(() => {
     const tick = setInterval(
-      () => setCountdown((c) => (c <= 1 ? 30 : c - 1)),
+      () => setCountdown((c) => (c <= 1 ? REFRESH_SECONDS : c - 1)),
       1000
     );
     return () => clearInterval(tick);
